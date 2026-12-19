@@ -1,0 +1,1225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudShield Pay | Personal Financial Security</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #050b18;
+    --panel: rgba(15, 27, 49, .88);
+    --border: rgba(96,165,250,.18);
+    --blue: #3b82f6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 50% 45%, #102b55 0%, transparent 34%),
+        radial-gradient(circle at 10% 15%, #10254b 0%, transparent 30%),
+        radial-gradient(circle at 90% 80%, #10234b 0%, transparent 30%),
+        var(--bg);
+    color: #f8fafc;
+    font-family: Inter, Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+body:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .18;
+    background-image:
+        linear-gradient(rgba(96,165,250,.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(96,165,250,.08) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+.glass {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    border-radius: 18px;
+    box-shadow: 0 12px 45px rgba(0,0,0,.2);
+}
+
+.muted { color: #94a3b8; }
+
+.glow {
+    box-shadow: 0 0 35px rgba(59,130,246,.18);
+}
+
+.phone-shell {
+    width: 355px;
+    max-width: 100%;
+    height: 720px;
+    max-height: calc(100vh - 130px);
+    min-height: 590px;
+    background: linear-gradient(145deg,#26354b,#050914 30%,#101b2d);
+    border: 3px solid #52647e;
+    border-radius: 48px;
+    padding: 9px;
+    box-shadow:
+        0 0 0 2px #111827,
+        0 30px 90px rgba(0,0,0,.7),
+        0 0 55px rgba(37,99,235,.25);
+    position: relative;
+    z-index: 5;
+    animation: phoneFloat 5s ease-in-out infinite;
+}
+
+@keyframes phoneFloat {
+    0%,100% { transform: translateY(0) rotateY(-2deg); }
+    50% { transform: translateY(-9px) rotateY(2deg); }
+}
+
+.phone-screen {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 37px;
+    background: #081323;
+    position: relative;
+}
+
+.phone-notch {
+    position: absolute;
+    z-index: 20;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 105px;
+    height: 24px;
+    border-radius: 20px;
+    background: #020617;
+}
+
+.phone-content {
+    height: 100%;
+    overflow-y: auto;
+    padding: 42px 16px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 transparent;
+}
+
+.phone-content::-webkit-scrollbar { width: 4px; }
+.phone-content::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 5px;
+}
+
+.field {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #334155;
+    border-radius: 11px;
+    background: #0b1729;
+    color: white;
+    outline: none;
+    margin-top: 6px;
+}
+
+.field:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+}
+
+.btn {
+    width: 100%;
+    border-radius: 11px;
+    padding: 12px;
+    background: linear-gradient(100deg,#2563eb,#4f46e5);
+    color: white;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+.small-card {
+    background: #101e33;
+    border: 1px solid #263b58;
+    border-radius: 13px;
+    padding: 12px;
+}
+
+.code {
+    letter-spacing: 7px;
+    font-size: 31px;
+    font-weight: 800;
+    color: #60a5fa;
+    text-shadow: 0 0 20px rgba(59,130,246,.5);
+}
+
+.scan-ring {
+    width: 105px;
+    height: 105px;
+    border: 2px solid rgba(59,130,246,.3);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 20px auto;
+    position: relative;
+}
+
+.scan-ring:before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 2px solid transparent;
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin 1.5s linear infinite;
+}
+
+.scan-ring:after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(96,165,250,.25);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse {
+    50% { transform: scale(.85); opacity: .35; }
+}
+
+.fade-in { animation: fadeIn .45s ease both; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.network-line {
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 1px solid rgba(59,130,246,.12);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: networkPulse 5s ease-in-out infinite;
+}
+
+.network-line.two {
+    width: 360px;
+    height: 360px;
+    animation-delay: 1s;
+}
+
+.network-line.three {
+    width: 500px;
+    height: 500px;
+    animation-delay: 2s;
+}
+
+@keyframes networkPulse {
+    50% { transform: scale(1.08); opacity: .35; }
+}
+
+.metric {
+    background: linear-gradient(145deg,rgba(18,35,61,.95),rgba(9,19,36,.95));
+    border: 1px solid rgba(96,165,250,.17);
+    border-radius: 15px;
+    padding: 15px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 12px #22c55e;
+}
+
+.device-danger .status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 12px #ef4444;
+}
+
+.device-danger .phone-shell {
+    border-color: #ef4444;
+    box-shadow: 0 30px 90px rgba(0,0,0,.7),0 0 45px rgba(239,68,68,.22);
+}
+
+.hidden-view { display: none !important; }
+
+@media(max-width: 1050px) {
+    .side-column { display: none; }
+}
+
+@media(max-width: 600px) {
+    .phone-shell {
+        width: 100%;
+        height: 720px;
+        max-height: none;
+        min-height: 650px;
+        animation: none;
+    }
+    .phone-stage { padding: 0 8px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="relative min-h-screen px-4 py-5 lg:px-8">
+
+<!-- TOP BAR -->
+<header class="relative z-10 flex flex-wrap items-center justify-between gap-4 mb-7 max-w-[1500px] mx-auto">
+    <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center text-2xl">🛡️</div>
+        <div>
+            <h1 class="text-xl font-extrabold tracking-wide">FRAUD<span class="text-blue-400">SHIELD</span></h1>
+            <p class="text-[10px] tracking-[3px] muted">PERSONAL FINANCIAL SECURITY</p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-xs muted hidden sm:inline">DEVICE VIEW</span>
+        <button onclick="switchDevice()" id="deviceSwitch"
+            class="text-xs px-4 py-2 rounded-xl border border-blue-400/30 bg-blue-500/10 text-blue-300">
+            Test Second Phone
+        </button>
+        <span class="text-xs px-3 py-2 rounded-xl bg-slate-900 border border-slate-700">
+            <span class="status-dot mr-2"></span>
+            LOCAL SYSTEM
+        </span>
+    </div>
+</header>
+
+<!-- MAIN DASHBOARD -->
+<main class="relative z-10 max-w-[1500px] mx-auto">
+
+    <div class="text-center mb-7">
+        <p class="text-blue-400 text-xs tracking-[4px] font-bold">YOUR DIGITAL FINANCIAL SHIELD</p>
+        <h2 class="text-3xl md:text-4xl font-black mt-2">One Phone. <span class="text-blue-400">Complete Protection.</span></h2>
+        <p class="muted text-sm mt-2">A personal security layer for safer digital payments.</p>
+    </div>
+
+    <!-- THREE COLUMN AREA -->
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_390px_1fr] gap-6 items-center">
+
+        <!-- LEFT BACKGROUND DASHBOARD -->
+        <aside class="side-column space-y-4">
+            <div class="glass p-5 glow">
+                <div class="flex justify-between items-center">
+                    <p class="text-xs muted tracking-widest">DEVICE PROTECTION</p>
+                    <span class="status-dot"></span>
+                </div>
+                <h3 id="leftDeviceStatus" class="text-2xl font-bold text-green-400 mt-3">Protected</h3>
+                <p id="leftDeviceId" class="text-xs muted mt-2">PHONE-IN-9941-PRIMARY</p>
+                <div class="h-1.5 bg-slate-800 rounded-full mt-4 overflow-hidden">
+                    <div id="deviceBar" class="h-full w-full bg-blue-500 rounded-full"></div>
+                </div>
+                <p class="text-xs muted mt-2">Primary device authorization</p>
+            </div>
+
+            <div class="glass p-5">
+                <p class="text-xs tracking-widest muted">PERSONAL SAFE LIMIT</p>
+                <h3 class="text-3xl font-bold mt-2">₹<span id="backgroundLimit">10,000</span></h3>
+                <p id="backgroundFreeze" class="text-xs text-green-400 mt-2">Payment protection active</p>
+                <div class="mt-4 flex justify-between text-xs muted">
+                    <span>Emergency freeze</span>
+                    <span>₹25,000 max</span>
+                </div>
+            </div>
+
+            <div class="glass p-5">
+                <p class="text-xs tracking-widest muted">SECURITY ACTIVITY</p>
+                <div class="flex justify-between mt-4">
+                    <span class="text-sm muted">Total alerts</span>
+                    <strong id="backgroundAlerts" class="text-yellow-400">0</strong>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm muted">Blocked value</span>
+                    <strong class="text-green-400">₹<span id="backgroundSaved">0</span></strong>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm muted">Analysis latency</span>
+                    <strong id="backgroundLatency">-- ms</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTRAL PHONE -->
+        <section class="phone-stage flex justify-center relative">
+            <div class="network-line"></div>
+            <div class="network-line two"></div>
+            <div class="network-line three"></div>
+
+            <div class="phone-shell" id="phoneShell">
+                <div class="phone-screen">
+                    <div class="phone-notch"></div>
+
+                    <!-- LOCK / LOGIN SCREEN -->
+                    <div id="loginScreen" class="phone-content flex flex-col justify-center text-center fade-in">
+                        <div class="mt-5">
+                            <div class="w-16 h-16 rounded-2xl mx-auto bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-4xl">🛡️</div>
+                            <h2 class="text-2xl font-black mt-4">FraudShield</h2>
+                            <p class="text-[10px] tracking-[3px] muted mt-1">SECURE YOUR PAYMENTS</p>
+                        </div>
+
+                        <div class="scan-ring">
+                            <div class="text-5xl">🔒</div>
+                        </div>
+
+                        <h3 class="text-xl font-bold">Your phone is locked</h3>
+                        <p class="text-xs muted mt-2">Authenticate to open your personal security app.</p>
+
+                        <div class="text-left mt-8">
+                            <label class="text-xs muted">DEMO LOGIN PIN</label>
+                            <input id="loginPin" class="field text-center text-xl tracking-[10px]"
+                                type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+                        </div>
+
+                        <button onclick="unlockPhone()" id="unlockButton" class="btn mt-4">
+                            <span id="unlockText">Unlock FraudShield</span>
+                        </button>
+
+                        <p id="loginMessage" class="text-xs muted mt-3">Enter demo PIN to continue.</p>
+
+                        <div class="mt-8 border-t border-slate-700 pt-4">
+                            <p class="text-[10px] muted">HACKATHON PRESENTATION MODE</p>
+                            <p class="text-[10px] text-blue-300 mt-1">Demo PIN: 2468</p>
+                        </div>
+                    </div>
+
+                    <!-- APP SCREEN -->
+                    <div id="appScreen" class="phone-content hidden-view">
+
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <p class="text-[10px] muted">WELCOME TO</p>
+                                <h2 class="text-xl font-extrabold">FraudShield <span class="text-blue-400">Pay</span></h2>
+                            </div>
+                            <div class="w-9 h-9 rounded-xl bg-blue-500/20 flex items-center justify-center">🛡️</div>
+                        </div>
+
+                        <div id="phoneDeviceCard" class="small-card mb-4">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-[10px] muted">PROTECTION STATUS</p>
+                                    <p id="phoneDeviceStatus" class="text-sm font-bold text-green-400 mt-1">Protected</p>
+                                </div>
+                                <span class="text-2xl">🔐</span>
+                            </div>
+                            <p id="phoneDeviceId" class="text-[9px] muted mt-2">PHONE-IN-9941-PRIMARY</p>
+                        </div>
+
+                        <div class="small-card text-center mb-4">
+                            <p class="text-[10px] tracking-widest muted">YOUR LIVE SAFE CODE</p>
+                            <div id="safeCode" class="code my-2">------</div>
+                            <p class="text-[10px] muted">Refreshes every 30 seconds</p>
+                            <p class="text-xs text-blue-300 mt-2">Expires in <span id="countdown">--</span>s</p>
+                            <p id="codeStatus" class="text-[10px] muted mt-2">Checking device...</p>
+                        </div>
+
+                        <div class="small-card mb-4">
+                            <div class="flex justify-between items-center">
+                                <p class="text-[10px] tracking-widest muted">PERSONAL SAFE LIMIT</p>
+                                <span id="phoneFreezeBadge" class="hidden text-[9px] text-red-400 font-bold">FROZEN</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mt-2">₹<span id="limitValue">10,000</span></h3>
+                            <input id="limitSlider" type="range" min="0" max="25000" step="500" value="10000" class="w-full mt-3 accent-blue-500">
+                            <div class="flex justify-between text-[9px] muted">
+                                <span>₹0 Freeze</span><span>₹25,000</span>
+                            </div>
+                            <p id="limitMessage" class="text-[10px] muted mt-2">Adjust your personal payment limit.</p>
+                        </div>
+
+                        <!-- SEND PAYMENT -->
+                        <div class="small-card mb-4">
+                            <p class="text-xs text-blue-400 font-bold tracking-widest">FRAUDSHIELD PAY</p>
+                            <h3 class="font-bold text-lg mt-1">Send Money</h3>
+                            <p class="text-[10px] muted mt-1 mb-3">Review before payment confirmation</p>
+
+                            <label class="text-[10px] muted">Recipient name / demo UPI ID</label>
+                            <input id="payRecipient" class="field text-sm" maxlength="120" placeholder="example@demo">
+
+                            <label class="text-[10px] muted block mt-3">Amount (₹)</label>
+                            <input id="payAmount" class="field text-sm" type="number" min="1" max="100000" placeholder="Enter amount">
+
+                            <label class="text-[10px] muted block mt-3">Current City</label>
+                            <input id="payCity" class="field text-sm" maxlength="80" value="Mumbai">
+
+                            <button id="reviewButton" onclick="reviewPayment()" class="btn mt-4 text-sm">
+                                Review Payment
+                            </button>
+
+                            <div id="paymentResult" class="hidden mt-4 p-3 rounded-xl bg-slate-950 border border-slate-700">
+                                <div class="flex justify-between text-xs mb-2">
+                                    <span class="muted">Payment ID</span>
+                                    <strong id="paymentId">—</strong>
+                                </div>
+                                <div class="flex justify-between text-xs mb-2">
+                                    <span class="muted">Risk Score</span>
+                                    <strong id="paymentRisk">—</strong>
+                                </div>
+                                <p class="text-[10px] muted">PAYMENT DECISION</p>
+                                <p id="paymentDecision" class="font-bold text-sm mt-1">—</p>
+                                <div id="paymentReasons" class="text-[10px] muted mt-2 space-y-1"></div>
+                                <p id="paymentMessage" class="text-xs mt-3"></p>
+
+                                <div id="inlineVerify" class="hidden mt-3 border-t border-slate-700 pt-3">
+                                    <p class="text-xs font-bold text-yellow-300">Additional verification required</p>
+                                    <label class="text-[10px] muted block mt-2">Enter 6-digit Safe Code</label>
+                                    <input id="verifyCode" class="field text-center tracking-[7px]" inputmode="numeric" maxlength="6" placeholder="000000">
+                                    <button onclick="verifyCode()" class="btn mt-2 text-xs">Verify Payment</button>
+                                </div>
+
+                                <button id="confirmPaymentButton" onclick="confirmPayment()" class="btn hidden mt-3 text-xs">
+                                    Confirm Demo Payment
+                                </button>
+
+                                <p class="text-[9px] text-amber-300 mt-3">
+                                    Simulated payment only. No real money transferred.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- STATS -->
+                        <div class="grid grid-cols-2 gap-2 mb-4">
+                            <div class="small-card">
+                                <p class="text-[9px] muted">Fraud Prevented</p>
+                                <p class="text-lg font-bold text-green-400">₹<span id="totalSaved">0</span></p>
+                            </div>
+                            <div class="small-card">
+                                <p class="text-[9px] muted">Total Alerts</p>
+                                <p id="totalAlerts" class="text-lg font-bold text-yellow-400">0</p>
+                            </div>
+                        </div>
+
+                        <!-- HISTORY -->
+                        <div class="small-card mb-4">
+                            <div class="flex justify-between items-center">
+                                <h3 class="font-bold text-sm">Transactions</h3>
+                                <button onclick="loadTransactions()" class="text-[10px] text-blue-400">Refresh</button>
+                            </div>
+
+                            <input id="historySearch" class="field text-xs" placeholder="Search recipient..." oninput="debounceHistory()">
+
+                            <select id="historyStatus" class="field text-xs" onchange="loadTransactions()">
+                                <option value="ALL">All statuses</option>
+                                <option value="SIMULATED_SUCCESS">Successful</option>
+                                <option value="BLOCKED_FRAUD">Blocked</option>
+                                <option value="HOLD_PHONE_CODE">Verification hold</option>
+                                <option value="AWAITING_USER_CONFIRMATION">Awaiting confirmation</option>
+                            </select>
+
+                            <div id="transactions" class="mt-3 space-y-2 max-h-64 overflow-y-auto">
+                                <p class="text-xs muted">Loading transactions...</p>
+                            </div>
+
+                            <div class="flex justify-between items-center mt-3 border-t border-slate-700 pt-3">
+                                <button onclick="changePage(-1)" id="prevPage" class="text-xs text-blue-400">← Previous</button>
+                                <span id="pageInfo" class="text-[10px] muted">Page 1</span>
+                                <button onclick="changePage(1)" id="nextPage" class="text-xs text-blue-400">Next →</button>
+                            </div>
+                        </div>
+
+                        <button onclick="lockPhone()" class="w-full rounded-xl border border-slate-700 p-3 text-xs text-slate-300">
+                            🔒 Lock Phone
+                        </button>
+
+                        <p class="text-[9px] muted text-center mt-4">FraudShield Pay • Local Hackathon Prototype</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT BACKGROUND DASHBOARD -->
+        <aside class="side-column space-y-4">
+            <div class="glass p-5">
+                <div class="flex justify-between items-center">
+                    <p class="text-xs tracking-widest muted">RISK INTELLIGENCE</p>
+                    <span class="text-blue-400 text-xs">LIVE</span>
+                </div>
+                <h3 class="text-xl font-bold mt-3">AI Risk History</h3>
+                <p class="text-xs muted mt-1">Recent transaction risk scores</p>
+                <div class="mt-4">
+                    <canvas id="riskChart" height="160"></canvas>
+                </div>
+            </div>
+
+            <div class="glass p-5">
+                <p class="text-xs tracking-widest muted">PAYMENT SECURITY</p>
+                <div class="flex justify-between mt-4">
+                    <span class="text-sm muted">Payment review</span>
+                    <span class="text-green-400 text-xs">ACTIVE</span>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm muted">Device check</span>
+                    <span id="rightDeviceCheck" class="text-green-400 text-xs">VERIFIED</span>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm muted">Payload validation</span>
+                    <span class="text-green-400 text-xs">ACTIVE</span>
+                </div>
+                <div class="flex justify-between mt-3">
+                    <span class="text-sm muted">False positive feedback</span>
+                    <span id="falsePositive" class="text-blue-300 text-xs">0</span>
+                </div>
+            </div>
+
+            <div class="glass p-5">
+                <p class="text-xs tracking-widest muted">SYSTEM INFORMATION</p>
+                <h3 class="font-bold mt-3">FraudShield Engine</h3>
+                <p class="text-xs muted mt-2">Pre-payment risk review</p>
+                <div class="mt-4 flex items-center gap-2">
+                    <span class="status-dot"></span>
+                    <span class="text-xs text-green-400">Backend connected</span>
+                </div>
+                <p class="text-[10px] muted mt-3">Local Flask API • SQLite • Risk analysis</p>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="text-center text-xs muted py-8">
+        FRAUDSHIELD PAY · PERSONAL FINANCIAL SECURITY · PS07
+        <p class="text-[10px] mt-2">Hackathon prototype — payment provider simulation</p>
+    </footer>
+</main>
+</div>
+
+<script>
+// =====================================================
+// CONFIGURATION AND STATE
+// =====================================================
+
+const PRIMARY_DEVICE = "PHONE-IN-9941-PRIMARY";
+const SECOND_DEVICE = "UNKNOWN-DEVICE-7720";
+const DEMO_PIN = "2468";
+
+let currentDevice = PRIMARY_DEVICE;
+let chart = null;
+let activePaymentId = null;
+let activeTransaction = null;
+let pendingPaymentVerification = false;
+let historyPage = 1;
+let historyPages = 1;
+let historyTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    })[c]);
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("en-IN", {
+        maximumFractionDigits: 2
+    });
+}
+
+async function api(url, options = {}) {
+    const response = await fetch(url, options);
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Server returned an invalid response.");
+    }
+
+    if (!response.ok) {
+        throw new Error(data.error || data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function jsonPost(body) {
+    return {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(body)
+    };
+}
+
+// =====================================================
+// LOGIN AND PHONE ANIMATION
+// =====================================================
+
+function unlockPhone() {
+    const pin = $("loginPin").value.trim();
+
+    if (pin !== DEMO_PIN) {
+        $("loginMessage").textContent = "Incorrect demo PIN. Try again.";
+        $("loginMessage").className = "text-xs text-red-400 mt-3";
+        $("loginPin").value = "";
+        return;
+    }
+
+    $("unlockButton").disabled = true;
+    $("unlockText").textContent = "Authenticating...";
+
+    $("loginMessage").textContent = "Scanning device security...";
+    $("loginMessage").className = "text-xs text-blue-300 mt-3";
+
+    setTimeout(() => {
+        $("loginScreen").classList.add("hidden-view");
+        $("appScreen").classList.remove("hidden-view");
+        $("appScreen").classList.add("fade-in");
+
+        $("unlockButton").disabled = false;
+        $("unlockText").textContent = "Unlock FraudShield";
+
+        updateDeviceUI();
+        updateCode();
+        refreshDashboard();
+        loadTransactions();
+    }, 1100);
+}
+
+function lockPhone() {
+    $("appScreen").classList.add("hidden-view");
+    $("loginScreen").classList.remove("hidden-view");
+    $("loginScreen").classList.add("fade-in");
+    $("loginPin").value = "";
+    $("loginMessage").textContent = "Enter demo PIN to continue.";
+    $("loginMessage").className = "text-xs muted mt-3";
+}
+
+$("loginPin").addEventListener("keydown", event => {
+    if (event.key === "Enter") unlockPhone();
+});
+
+// =====================================================
+// DEVICE SWITCHING
+// =====================================================
+
+function switchDevice() {
+    currentDevice = currentDevice === PRIMARY_DEVICE
+        ? SECOND_DEVICE
+        : PRIMARY_DEVICE;
+
+    const primary = currentDevice === PRIMARY_DEVICE;
+
+    $("deviceSwitch").textContent = primary
+        ? "Test Second Phone"
+        : "Switch to Primary Phone";
+
+    document.body.classList.toggle("device-danger", !primary);
+
+    updateDeviceUI();
+    updateCode();
+
+    if (!primary) {
+        $("loginMessage").textContent =
+            "⚠ Unrecognized device. Login is demo-only; payment access remains protected.";
+        $("loginMessage").className = "text-xs text-red-400 mt-3";
+        $("loginScreen").classList.remove("hidden-view");
+        $("appScreen").classList.add("hidden-view");
+        $("loginPin").value = "";
+    } else {
+        $("loginMessage").textContent = "Primary device selected. Enter demo PIN.";
+        $("loginMessage").className = "text-xs text-green-400 mt-3";
+        $("loginScreen").classList.remove("hidden-view");
+        $("appScreen").classList.add("hidden-view");
+        $("loginPin").value = "";
+    }
+
+    $("paymentResult").classList.add("hidden");
+    activePaymentId = null;
+    activeTransaction = null;
+    pendingPaymentVerification = false;
+}
+
+function updateDeviceUI() {
+    const primary = currentDevice === PRIMARY_DEVICE;
+    const status = primary ? "Protected" : "UNRECOGNIZED DEVICE";
+
+    $("leftDeviceStatus").textContent = status;
+    $("leftDeviceStatus").className = primary
+        ? "text-2xl font-bold text-green-400 mt-3"
+        : "text-2xl font-bold text-red-400 mt-3";
+
+    $("leftDeviceId").textContent = currentDevice;
+    $("phoneDeviceStatus").textContent = status;
+    $("phoneDeviceStatus").className = primary
+        ? "text-sm font-bold text-green-400 mt-1"
+        : "text-sm font-bold text-red-400 mt-1";
+
+    $("phoneDeviceId").textContent = currentDevice;
+    $("rightDeviceCheck").textContent = primary ? "VERIFIED" : "UNRECOGNIZED";
+    $("rightDeviceCheck").className = primary
+        ? "text-green-400 text-xs"
+        : "text-red-400 text-xs";
+
+    $("deviceBar").className = primary
+        ? "h-full w-full bg-blue-500 rounded-full"
+        : "h-full w-1/4 bg-red-500 rounded-full";
+
+    $("phoneDeviceCard").style.borderColor =
+        primary ? "#263b58" : "#ef4444";
+}
+
+// =====================================================
+// SAFE CODE
+// =====================================================
+
+async function updateCode() {
+    try {
+        const data = await api("/api/safe-code", jsonPost({
+            device_id: currentDevice
+        }));
+
+        $("safeCode").textContent = data.authorized
+            ? data.code
+            : "LOCKED";
+
+        $("countdown").textContent = data.seconds_left ?? "--";
+
+        $("codeStatus").textContent = data.authorized
+            ? "Primary device verified"
+            : "Unrecognized device — Safe Code unavailable";
+
+        $("codeStatus").className = data.authorized
+            ? "text-[10px] text-green-400 mt-2"
+            : "text-[10px] text-red-400 mt-2";
+
+    } catch (error) {
+        $("safeCode").textContent = "ERROR";
+        $("codeStatus").textContent = error.message;
+    }
+}
+
+// =====================================================
+// SAFE LIMIT
+// =====================================================
+
+$("limitSlider").addEventListener("input", event => {
+    $("limitValue").textContent = money(event.target.value);
+});
+
+$("limitSlider").addEventListener("change", async event => {
+    try {
+        const data = await api("/api/update-limit", jsonPost({
+            safe_limit: Number(event.target.value)
+        }));
+
+        $("limitMessage").textContent = data.message || "Limit updated.";
+        await refreshDashboard();
+
+    } catch (error) {
+        alert(error.message);
+        await refreshDashboard();
+    }
+});
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+
+async function refreshDashboard() {
+    try {
+        const data = await api("/api/dashboard");
+        const profile = data.profile || {};
+        const transactions = data.transactions || [];
+
+        const limit = Number(profile.safe_limit || 0);
+
+        $("limitValue").textContent = money(limit);
+        $("limitSlider").value = limit;
+
+        $("totalSaved").textContent = money(profile.total_saved);
+        $("totalAlerts").textContent = profile.total_alerts ?? 0;
+        $("falsePositive").textContent = profile.false_positives ?? 0;
+
+        $("phoneFreezeBadge").classList.toggle("hidden", limit !== 0);
+        $("limitMessage").textContent = limit === 0
+            ? "Emergency Freeze is active. New payments are blocked."
+            : "Your personal payment limit is active.";
+
+        $("backgroundLimit").textContent = money(limit);
+        $("backgroundFreeze").textContent = limit === 0
+            ? "EMERGENCY FREEZE ACTIVE"
+            : "Payment protection active";
+
+        $("backgroundFreeze").className = limit === 0
+            ? "text-xs text-red-400 mt-2"
+            : "text-xs text-green-400 mt-2";
+
+        $("backgroundAlerts").textContent = profile.total_alerts ?? 0;
+        $("backgroundSaved").textContent = money(profile.total_saved);
+
+        const latencies = transactions
+            .map(tx => Number(tx.latency_ms))
+            .filter(v => Number.isFinite(v) && v > 0);
+
+        const avg = latencies.length
+            ? latencies.reduce((a,b) => a+b,0) / latencies.length
+            : 0;
+
+        $("backgroundLatency").textContent = avg
+            ? avg.toFixed(2) + " ms"
+            : "-- ms";
+
+        renderChart(transactions);
+
+    } catch (error) {
+        console.error("Dashboard refresh:", error);
+    }
+}
+
+// =====================================================
+// TRANSACTION HISTORY AND PAGINATION
+// =====================================================
+
+function debounceHistory() {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(() => {
+        historyPage = 1;
+        loadTransactions();
+    }, 350);
+}
+
+async function loadTransactions() {
+    const query = $("historySearch").value.trim();
+    const status = $("historyStatus").value;
+
+    try {
+        const params = new URLSearchParams({
+            page: historyPage,
+            page_size: 10,
+            q: query,
+            status
+        });
+
+        const data = await api("/api/transactions?" + params.toString());
+
+        const transactions = data.transactions || [];
+        historyPages = Number(data.total_pages || 1);
+        historyPage = Number(data.page || 1);
+
+        renderTransactions(transactions);
+
+        $("pageInfo").textContent =
+            `Page ${historyPage} of ${historyPages} · ${data.total ?? 0} records`;
+
+        $("prevPage").disabled = historyPage <= 1;
+        $("nextPage").disabled = historyPage >= historyPages;
+
+        $("prevPage").style.opacity = historyPage <= 1 ? ".35" : "1";
+        $("nextPage").style.opacity = historyPage >= historyPages ? ".35" : "1";
+
+    } catch (error) {
+        $("transactions").innerHTML =
+            `<p class="text-xs text-red-400">${escapeHTML(error.message)}</p>`;
+    }
+}
+
+function changePage(direction) {
+    const next = historyPage + direction;
+    if (next < 1 || next > historyPages) return;
+    historyPage = next;
+    loadTransactions();
+}
+
+function renderTransactions(transactions) {
+    const container = $("transactions");
+
+    if (!transactions.length) {
+        container.innerHTML =
+            '<p class="text-xs muted py-3">No transactions found.</p>';
+        return;
+    }
+
+    container.innerHTML = transactions.map(tx => {
+        const score = Number(tx.risk_score || 0);
+        const color = score <= 30
+            ? "text-green-400"
+            : score <= 70
+                ? "text-yellow-400"
+                : "text-red-400";
+
+        return `
+        <div class="border-b border-slate-700/70 pb-2">
+            <div class="flex justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold break-words">${escapeHTML(tx.recipient)}</p>
+                    <p class="text-[9px] muted mt-1">#${escapeHTML(tx.id)} · ${escapeHTML(tx.status)}</p>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-xs font-bold">₹${money(tx.amount)}</p>
+                    <p class="text-[9px] ${color}">Risk ${score}/100</p>
+                </div>
+            </div>
+        </div>`;
+    }).join("");
+}
+
+// =====================================================
+// RISK CHART
+// =====================================================
+
+function renderChart(transactions) {
+    const ordered = [...transactions].reverse();
+    const labels = ordered.map(tx => "#" + tx.id);
+    const values = ordered.map(tx => Number(tx.risk_score || 0));
+
+    const colors = values.map(score =>
+        score <= 30 ? "#22c55e" : score <= 70 ? "#f59e0b" : "#ef4444"
+    );
+
+    if (!chart) {
+        chart = new Chart($("riskChart"), {
+            type: "bar",
+            data: {
+                labels,
+                datasets: [{
+                    label: "Risk Score",
+                    data: values,
+                    backgroundColor: colors,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {display: false}
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        ticks: {color: "#94a3b8", font: {size: 9}},
+                        grid: {color: "rgba(148,163,184,.12)"}
+                    },
+                    x: {
+                        ticks: {color: "#94a3b8", font: {size: 9}},
+                        grid: {display: false}
+                    }
+                }
+            }
+        });
+    } else {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = values;
+        chart.data.datasets[0].backgroundColor = colors;
+        chart.update();
+    }
+}
+
+// =====================================================
+// PAYMENT REVIEW
+// =====================================================
+
+async function reviewPayment() {
+    const recipient = $("payRecipient").value.trim();
+    const amount = Number($("payAmount").value);
+    const city = $("payCity").value.trim();
+
+    if (!recipient || !city || !Number.isFinite(amount) ||
+        amount <= 0 || amount > 100000) {
+        alert("Enter a valid recipient, amount and city.");
+        return;
+    }
+
+    const button = $("reviewButton");
+    button.disabled = true;
+    button.textContent = "Analysing payment...";
+
+    $("paymentResult").classList.remove("hidden");
+    $("paymentDecision").textContent = "Assessing risk...";
+    $("paymentReasons").innerHTML = "";
+    $("paymentMessage").textContent = "";
+    $("inlineVerify").classList.add("hidden");
+    $("confirmPaymentButton").classList.add("hidden");
+
+    activePaymentId = null;
+    activeTransaction = null;
+    pendingPaymentVerification = false;
+
+    try {
+        const data = await api("/api/payments/review", jsonPost({
+            amount,
+            recipient,
+            city,
+            device_id: currentDevice
+        }));
+
+        activePaymentId = data.payment_id;
+
+        $("paymentId").textContent = "#" + data.payment_id;
+        $("paymentRisk").textContent =
+            data.risk_score + "/100 (" + data.risk_tier + ")";
+
+        $("paymentDecision").textContent = data.payment_status;
+        $("paymentMessage").textContent = data.message || "";
+
+        $("paymentReasons").innerHTML = (data.reasons || []).length
+            ? data.reasons.map(reason =>
+                `<p>• ${escapeHTML(reason)}</p>`
+              ).join("")
+            : '<p>No unusual activity detected.</p>';
+
+        if (data.payment_status === "REQUIRES_VERIFICATION") {
+            activeTransaction = data.payment_id;
+            pendingPaymentVerification = true;
+            $("inlineVerify").classList.remove("hidden");
+            $("paymentDecision").className = "font-bold text-sm mt-1 text-yellow-300";
+        } else if (data.payment_status === "AWAITING_USER_CONFIRMATION") {
+            $("confirmPaymentButton").classList.remove("hidden");
+            $("paymentDecision").className = "font-bold text-sm mt-1 text-green-400";
+        } else if (data.payment_status === "BLOCKED") {
+            $("paymentDecision").className = "font-bold text-sm mt-1 text-red-400";
+        } else {
+            $("paymentDecision").className = "font-bold text-sm mt-1 text-green-400";
+        }
+
+        await refreshDashboard();
+        historyPage = 1;
+        await loadTransactions();
+
+    } catch (error) {
+        $("paymentResult").classList.add("hidden");
+        alert(error.message);
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Review Payment";
+    }
+}
+
+// =====================================================
+// SAFE CODE VERIFICATION
+// =====================================================
+
+async function verifyCode() {
+    if (!activeTransaction || !pendingPaymentVerification) {
+        alert("There is no payment awaiting verification.");
+        return;
+    }
+
+    const code = $("verifyCode").value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+        alert("Enter the current six-digit Safe Code.");
+        return;
+    }
+
+    const button = $("inlineVerify").querySelector("button");
+    button.disabled = true;
+    button.textContent = "Verifying...";
+
+    try {
+        const data = await api("/api/verify-code", jsonPost({
+            transaction_id: Number(activeTransaction),
+            code: String(code),
+            device_id: currentDevice
+        }));
+
+        $("verifyCode").value = "";
+
+        $("paymentDecision").textContent = "READY FOR CONFIRMATION";
+        $("paymentDecision").className =
+            "font-bold text-sm mt-1 text-green-400";
+
+        $("paymentMessage").textContent =
+            data.message || "Safe Code verified successfully.";
+
+        $("inlineVerify").classList.add("hidden");
+        $("confirmPaymentButton").classList.remove("hidden");
+
+        pendingPaymentVerification = false;
+
+        await refreshDashboard();
+        await loadTransactions();
+
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Verify Payment";
+    }
+}
+
+// =====================================================
+// PAYMENT CONFIRMATION
+// =====================================================
+
+async function confirmPayment() {
+    if (!activePaymentId) {
+        alert("No payment is ready for confirmation.");
+        return;
+    }
+
+    const button = $("confirmPaymentButton");
+    button.disabled = true;
+    button.textContent = "Confirming...";
+
+    try {
+        const data = await api(
+            `/api/payments/${activePaymentId}/confirm`,
+            jsonPost({device_id: currentDevice})
+        );
+
+        $("paymentDecision").textContent =
+            data.payment_status || "COMPLETED";
+
+        $("paymentDecision").className =
+            "font-bold text-sm mt-1 text-green-400";
+
+        $("paymentMessage").textContent = data.message || "";
+        button.classList.add("hidden");
+
+        activePaymentId = null;
+        activeTransaction = null;
+
+        await refreshDashboard();
+        historyPage = 1;
+        await loadTransactions();
+
+    } catch (error) {
+        $("paymentDecision").className =
+            "font-bold text-sm mt-1 text-red-400";
+        $("paymentMessage").textContent = error.message;
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Confirm Demo Payment";
+    }
+}
+
+// =====================================================
+// STARTUP
+// =====================================================
+
+updateDeviceUI();
+refreshDashboard();
+
+setInterval(() => {
+    if (!$("appScreen").classList.contains("hidden-view")) {
+        updateCode();
+    }
+}, 1000);
+
+setInterval(() => {
+    refreshDashboard();
+    if (!$("appScreen").classList.contains("hidden-view")) {
+        loadTransactions();
+    }
+}, 15000);
+</script>
+
+</body>
+</html>

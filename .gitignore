@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+fraudshield.db
+fraudshield.db-shm
+fraudshield.db-wal
+instance/
+.fraudshield_secret
