@@ -9,6 +9,214 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<script>
+/* FRAUDSHIELD AUTHENTICATION PATCH */
+
+let authMode = "login";
+
+function showAuthScreen() {
+    const login = document.getElementById("loginScreen");
+    const app = document.getElementById("appScreen");
+
+    app.classList.add("hidden-view");
+    login.classList.remove("hidden-view");
+
+    login.innerHTML = `
+        <div class="mt-5">
+            <div class="w-16 h-16 rounded-2xl mx-auto bg-blue-500/15 border border-blue-400/30 flex items-center justify-center text-4xl">🛡️</div>
+            <h2 class="text-2xl font-black mt-4">FraudShield</h2>
+            <p class="text-[10px] tracking-[3px] muted mt-1">SECURE YOUR PAYMENTS</p>
+        </div>
+
+        <div class="scan-ring"><div class="text-5xl">🔒</div></div>
+
+        <h3 class="text-xl font-bold" id="authHeading">Welcome Back</h3>
+        <p class="text-xs muted mt-2" id="authDescription">Login to your personal security account.</p>
+
+        <form id="authForm" class="text-left mt-6">
+            <div id="nameField" class="hidden">
+                <label class="text-xs muted">FULL NAME</label>
+                <input id="authName" class="field" type="text" maxlength="80" autocomplete="name">
+            </div>
+
+            <label class="text-xs muted block mt-3">EMAIL ADDRESS</label>
+            <input id="authEmail" class="field" type="email" required autocomplete="email" placeholder="you@example.com">
+
+            <label class="text-xs muted block mt-3">PASSWORD</label>
+            <input id="authPassword" class="field" type="password" required minlength="10" autocomplete="current-password" placeholder="Enter password">
+
+            <button id="authButton" class="btn mt-5" type="submit">Login</button>
+        </form>
+
+        <p id="authMessage" class="text-xs muted mt-3"></p>
+
+        <button id="authToggle" type="button" class="text-xs text-blue-300 mt-4">
+            New user? Create an account
+        </button>
+
+        <p class="text-[10px] muted mt-8 border-t border-slate-700 pt-4">
+            FRAUDSHIELD PAY · PERSONAL FINANCIAL SECURITY
+        </p>
+    `;
+
+    document.getElementById("authToggle").onclick = () => {
+        authMode = authMode === "login" ? "register" : "login";
+        updateAuthForm();
+    };
+
+    document.getElementById("authForm").onsubmit = submitAuth;
+    updateAuthForm();
+}
+
+function updateAuthForm() {
+    const registering = authMode === "register";
+
+    document.getElementById("nameField").classList.toggle("hidden", !registering);
+    document.getElementById("authName").required = registering;
+
+    document.getElementById("authHeading").textContent =
+        registering ? "Create Account" : "Welcome Back";
+
+    document.getElementById("authDescription").textContent =
+        registering ? "Create your personal security account." :
+        "Login to your personal security account.";
+
+    document.getElementById("authButton").textContent =
+        registering ? "Create Account" : "Login";
+
+    document.getElementById("authToggle").textContent =
+        registering ? "Already registered? Login" :
+        "New user? Create an account";
+
+    document.getElementById("authPassword").autocomplete =
+        registering ? "new-password" : "current-password";
+
+    document.getElementById("authMessage").textContent = "";
+}
+
+async function submitAuth(event) {
+    event.preventDefault();
+
+    const button = document.getElementById("authButton");
+    const message = document.getElementById("authMessage");
+
+    const payload = {
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPassword").value
+    };
+
+    if (authMode === "register") {
+        payload.name = document.getElementById("authName").value.trim();
+
+        if (payload.password.length < 10) {
+            message.textContent = "Password must contain at least 10 characters.";
+            message.className = "text-xs text-red-400 mt-3";
+            return;
+        }
+    }
+
+    button.disabled = true;
+    button.textContent = "Please wait...";
+    message.textContent = "";
+
+    try {
+        const endpoint = authMode === "register"
+            ? "/api/auth/register"
+            : "/api/auth/login";
+
+        const response = await fetch(endpoint, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || data.message || "Authentication failed.");
+        }
+
+        await checkAuthentication();
+
+    } catch (error) {
+        message.textContent = error.message;
+        message.className = "text-xs text-red-400 mt-3";
+    } finally {
+        button.disabled = false;
+        button.textContent = authMode === "register"
+            ? "Create Account" : "Login";
+    }
+}
+
+async function checkAuthentication() {
+    try {
+        const response = await fetch("/api/auth/me", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.authenticated) {
+            showAuthScreen();
+            return;
+        }
+
+        document.getElementById("loginScreen").classList.add("hidden-view");
+        document.getElementById("appScreen").classList.remove("hidden-view");
+
+        if (data.device_id) {
+            // Use the device identifier assigned by the backend.
+            window.fraudShieldBoundDevice = data.device_id;
+        }
+
+        updateDeviceUI();
+        await updateCode();
+        await refreshDashboard();
+        await loadTransactions();
+
+    } catch (error) {
+        showAuthScreen();
+        console.error("Authentication check failed:", error);
+    }
+}
+
+/* Override the old demo PIN unlock. */
+window.unlockPhone = function () {
+    checkAuthentication();
+};
+
+/* Keep the second-device test without pretending it is real device attestation. */
+window.switchDevice = function () {
+    currentDevice = currentDevice === PRIMARY_DEVICE
+        ? SECOND_DEVICE : PRIMARY_DEVICE;
+
+    const primary = currentDevice === PRIMARY_DEVICE;
+
+    document.getElementById("deviceSwitch").textContent =
+        primary ? "Test Second Phone" : "Switch to Primary Phone";
+
+    document.body.classList.toggle("device-danger", !primary);
+
+    updateDeviceUI();
+    updateCode();
+
+    document.getElementById("paymentResult").classList.add("hidden");
+    activePaymentId = null;
+    activeTransaction = null;
+    pendingPaymentVerification = false;
+};
+
+/* Start by checking the actual Flask session. */
+document.addEventListener("DOMContentLoaded", checkAuthentication);
+
+/* The existing HTML script executes before this patch, so run the check now too. */
+checkAuthentication();
+</script>
+</body>
+</html>
+
 <style>
 :root {
     --bg: #050b18;
